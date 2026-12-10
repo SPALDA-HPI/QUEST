@@ -4,6 +4,9 @@ QUEST does not replace the guest clock. Timekeeping depends on the selected
 guest kernel, root filesystem, host clock, and whether the run spans multiple
 workers.
 
+For the emulation time (seconds since the first topology update), ask the
+information service: [`GET /elapsed`](http.md#get-elapsed).
+
 Accurate clocks matter when an application compares timestamps written by
 different guests. Network Time Protocol (NTP) synchronizes against a network
 server. Precision Time Protocol (PTP) can expose the host clock through KVM and

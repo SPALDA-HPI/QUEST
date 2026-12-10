@@ -57,6 +57,7 @@ class SGP4Solver:
         inclination: float,
         arc_of_ascending_nodes: float = 360.0,
         eccentricity: float = 0.0,
+        phasing: int = 0,
     ):
         """
         Initialize the SGP4 solver.
@@ -67,11 +68,17 @@ class SGP4Solver:
         :param inclination: The inclination of the satellites in degrees.
         :param arc_of_ascending_nodes: The arc of ascending nodes in degrees.
         :param eccentricity: The eccentricity of the orbits.
+        :param phasing: The Walker phasing factor F.  Each plane starts
+            F * 360 / (planes * sats) degrees ahead of the previous plane.
         """
+        if not 0 <= phasing < planes:
+            raise ValueError("phasing must be between 0 and planes - 1")
+
         # constellation options
         self.number_of_planes = planes
         self.nodes_per_plane = sats
         self.total_sats = planes * sats
+        self.phasing = phasing
 
         # orbit options
         self.eccentricity = eccentricity
@@ -150,6 +157,8 @@ class SGP4Solver:
                     # mo=
                     np.radians(
                         (node) * (360.0 / self.nodes_per_plane)
+                        # Walker delta i:T/P/F phasing between adjacent planes.
+                        + plane * self.phasing * 360.0 / self.total_sats
                         # + self.time_offsets[node] / self.period
                     ),  # mo: mean anomaly (radians) -> starts at 0 plus offset for the satellites
                     # no_kozai=

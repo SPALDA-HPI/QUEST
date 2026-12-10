@@ -21,6 +21,23 @@ and satellite ID, and current `active` flag.
 }
 ```
 
+## `GET /elapsed`
+
+Returns the emulation time: the seconds since this worker received the first
+topology update from the coordinator. That first update is emulation time 0.
+It holds the topology of simulation time `offset` from the configuration, so
+the simulation time is `offset + elapsed_s`.
+
+```json
+{"elapsed_s": 42.137}
+```
+
+Before the first update, the route answers `503 Service Unavailable`. Use it,
+not the guest clock, to act at a given emulation time, for example to release
+replayed observations at their event times. Each worker counts from its own
+first update, so on several workers the values can differ by the time between
+those updates.
+
 ## `GET /info`
 
 Returns every shell and ground station with identifiers and satellite active

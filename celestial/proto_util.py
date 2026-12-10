@@ -72,6 +72,7 @@ def make_init_request(
                 root_image=m[1].rootfs,
                 kernel=m[1].kernel,
                 boot_parameters=m[1].boot_parameters,
+                data_image=m[1].data_image or "",
             )
 
             r = proto.celestial.celestial_pb2.InitRequest.Machine(

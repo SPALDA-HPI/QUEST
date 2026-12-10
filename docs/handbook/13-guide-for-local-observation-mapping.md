@@ -25,7 +25,7 @@ Start with the Python models in `celestial/`.
 | --- | --- | --- |
 |  1 | [quickstart.toml](../../quickstart/quickstart.toml) | Satellite count, orbital parameters, and simulation duration. |
 | 2 | [satgen.py](../../satgen.py#L58) | The complete offline path from configuration to topology archive. |
-| 3 | [config.py](../../celestial/config.py#L498): `Config`, `Shell`, `BoundingBox` | Validation, defaults, and the objects in `config.shells`. |
+| 3 | [config.py](../../celestial/config.py#L516): `Config`, `Shell`, `BoundingBox` | Validation, defaults, and the objects in `config.shells`. |
 | 4 | [satgen_constellation.py](../../celestial/satgen_constellation.py#L35): `SatgenConstellation` | How all shells advance together and share ground-station antennas. |
 | 5 | [shell.py](../../celestial/shell.py#L113): `Shell` | How positions, geographic bounds, and links are updated within one shell. |
 | 6 | [sgp4_solver.py](../../celestial/sgp4_solver.py#L47): `SGP4Solver` | How `init_sat_array()` initializes positions and `set_time()` updates them. |
@@ -55,8 +55,8 @@ Initial x, y, z values in satellites_array
 
 ### Each time step
 
-Follow [SatgenConstellation.step()](../../celestial/satgen_constellation.py#L146)
-and [Shell.prepare_step()](../../celestial/shell.py#L266):
+Follow [SatgenConstellation.step()](../../celestial/satgen_constellation.py#L147)
+and [Shell.prepare_step()](../../celestial/shell.py#L269):
 
 ```text
 satgen.py time loop
@@ -86,13 +86,14 @@ position-array access and topology state.
 ### Configuration and time
 
 Read [quickstart.toml](../../quickstart/quickstart.toml) alongside the
-[configuration schema](../../celestial/config.py#L255).
+[configuration schema](../../celestial/config.py#L261).
 
 | Setting | Meaning |
 | --- | --- |
 | `planes`, `sats` | Orbital planes and satellites per plane. Their product is the satellite count in a shell. |
 | `altitude_km`, `inclination` | Orbital altitude parameter and inclination. |
 | `arc_of_ascending_nodes`, `eccentricity` | Ascending-node distribution and orbital eccentricity. |
+| `phasing` | Walker phasing factor F, from `0` to `planes - 1`; defaults to `0`. Plane `p` starts `p * F * 360 / (planes * sats)` degrees further along its orbit. |
 | `offset` | Starting point on the orbit timeline, in seconds; defaults to `0`. |
 | `duration` | Length of the simulated interval, in seconds. |
 | `resolution` | Time between topology updates, in seconds. This is not image resolution. |
@@ -156,15 +157,15 @@ satellite IDs and other metadata in
 | `x`, `y`, `z` | Three-dimensional position, stored in meters. |
 | `in_bbox` | Geographic-bound flag under the current model. |
 
-[Shell.get_sat_positions()](../../celestial/shell.py#L440) can return a copy of
+[Shell.get_sat_positions()](../../celestial/shell.py#L443) can return a copy of
 `ID, x, y, z, in_bbox`.
 ### 
 
 ### Earth rotation and geographic checks
 
-Read [prepare_step()](../../celestial/shell.py#L266),
-[_get_rotation_matrix()](../../celestial/shell.py#L483), and
-[_is_in_bbox()](../../celestial/shell.py#L503) together:
+Read [prepare_step()](../../celestial/shell.py#L269),
+[_get_rotation_matrix()](../../celestial/shell.py#L486), and
+[_is_in_bbox()](../../celestial/shell.py#L506) together:
 
 1. The solver updates satellite `x, y, z` coordinates.
 2. The shell calculates Earth's rotation using a period of `86,400` seconds.

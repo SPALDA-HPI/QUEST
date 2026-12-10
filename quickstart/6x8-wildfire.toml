@@ -1,0 +1,82 @@
+# Wildfire boxes in Southern Europe, chosen by fire danger:
+#   One satellite at every instant
+#     Sardinia(Italy)                 38.85-41.3°N, 8.1-9.85°E
+#     Attica + Evia(Greece)           37.5-39.5°N, 22.5-24.7°E
+#   Two satellites at times(Iberia 36% of the time, Italy 11%)
+#     Iberian Peninsula(Spain)        36.4-43.8°N, 9.5°W-3.3°E
+#     Southern Italy + Sicily(Italy)  36.6-42.0°N, 12.4-18.6°E
+#   Three or four satellites at times (22% of the time)
+#     Mediterranean belt              36.4-44.6°N, 9.5°W-28.0°E
+#     From Lisbon (Portugal) to Izmir (Turkey); holds the other four boxes
+# Walker 49°:48/6/3 at 1,200 km with a 99.4° sensor cone (edge view zenith
+# angle 65°). The shell keeps the whole 36.3-44.8°N band in view, so every box
+# is fully covered at every instant (certified coverage margin at least 31 km).
+# The observation AOI rectangle is the Mediterranean belt
+
+
+# Activate a satellite only while it has direct contact with a ground station.
+satellite_activation = "ground_station_contact"
+
+# Change it to any area you want to monitor (your dataset is focused on)
+bbox = [35.0, -15.0, 65.0, 35.0]
+
+# Generate one topology update every five seconds
+resolution = 5
+
+# Monitoring period, should be consistent with the generated dataset, unit is second
+duration = 120
+
+# Read-only data drive for every satellite, the value is a pre-generated observation dataset
+# Put the image file under /celestial on every worker
+# the guest sees it as /dev/vdc and mounts it itself
+# satellite_data_image = "dataset.img"
+
+[network_params]
+# Use 1 Gbit/s links and require a 25-degree elevation angle for ground contact.
+bandwidth_kbits = 1_000_000
+min_elevation = 25.0
+
+# Connect each ground station to all visible satellites, subject to its antenna limit.
+ground_station_connection_type = "all"
+
+# Add direct links between ground stations with a 1.3 path-stretch factor.
+ground_station_bandwidth_kbits = 1_000_000
+ground_station_path_stretch = 1.3
+
+[compute_params]
+# Default microVM resources used by satellites and inherited by ground stations.
+vcpu_count = 1
+mem_size_mib = 256
+disk_size_mib = 1
+kernel = "vmlinux-5.12.bin"
+rootfs = "server.img"
+
+[[shell]]
+# 48 satellites: six orbital planes with eight satellites each.
+planes = 6
+sats = 8
+altitude_km = 1200
+inclination = 49.0
+arc_of_ascending_nodes = 360.0
+eccentricity = 0.0
+# Walker phasing F = 3. Only F = 3 keeps the boxes in view at every instant.
+phasing = 3
+
+[[ground_station]]
+name = "potsdam"
+lat = 52.3906
+long = 13.0645
+antenna_number = 2
+
+[ground_station.compute_params]
+# The validator ground station needs its own image and slightly more resources.
+vcpu_count = 1
+mem_size_mib = 512
+disk_size_mib = 2
+rootfs = "validator.img"
+
+[[ground_station]]
+name = "berlin"
+lat = 52.5200
+long = 13.4050
+antenna_number = 1

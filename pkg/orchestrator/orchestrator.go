@@ -38,6 +38,26 @@ type Orchestrator struct {
 	virt VirtualizationBackend
 
 	initialized bool
+
+	// start is when this host began to receive the first update, which is
+	// emulation time 0. Guests read the time since then from the info API.
+	// It keeps the monotonic clock reading of time.Now.
+	start atomic.Pointer[time.Time]
+}
+
+// MarkStart records the start of the emulation. Only the first call counts.
+func (o *Orchestrator) MarkStart(t time.Time) {
+	o.start.CompareAndSwap(nil, &t)
+}
+
+// Elapsed returns the time since the start of the emulation, and false
+// before the first update.
+func (o *Orchestrator) Elapsed() (time.Duration, bool) {
+	start := o.start.Load()
+	if start == nil {
+		return 0, false
+	}
+	return time.Since(*start), true
 }
 
 func New(vb VirtualizationBackend) *Orchestrator {

@@ -152,6 +152,7 @@ class InitRequest(google.protobuf.message.Message):
             ROOT_IMAGE_FIELD_NUMBER: builtins.int
             KERNEL_FIELD_NUMBER: builtins.int
             BOOT_PARAMETERS_FIELD_NUMBER: builtins.int
+            DATA_IMAGE_FIELD_NUMBER: builtins.int
             vcpu_count: builtins.int
             """should also be 8 bit but protobuf doesn't support uint8..."""
             ram: builtins.int
@@ -160,6 +161,7 @@ class InitRequest(google.protobuf.message.Message):
             kernel: builtins.str
             @property
             def boot_parameters(self) -> google.protobuf.internal.containers.RepeatedScalarFieldContainer[builtins.str]: ...
+            data_image: builtins.str
             def __init__(
                 self,
                 *,
@@ -169,8 +171,9 @@ class InitRequest(google.protobuf.message.Message):
                 root_image: builtins.str = ...,
                 kernel: builtins.str = ...,
                 boot_parameters: collections.abc.Iterable[builtins.str] | None = ...,
+                data_image: builtins.str = ...,
             ) -> None: ...
-            def ClearField(self, field_name: typing_extensions.Literal["boot_parameters", b"boot_parameters", "disk_size", b"disk_size", "kernel", b"kernel", "ram", b"ram", "root_image", b"root_image", "vcpu_count", b"vcpu_count"]) -> None: ...
+            def ClearField(self, field_name: typing_extensions.Literal["boot_parameters", b"boot_parameters", "data_image", b"data_image", "disk_size", b"disk_size", "kernel", b"kernel", "ram", b"ram", "root_image", b"root_image", "vcpu_count", b"vcpu_count"]) -> None: ...
 
         ID_FIELD_NUMBER: builtins.int
         NAME_FIELD_NUMBER: builtins.int

@@ -127,9 +127,10 @@ append changes under a timestep. `persist` packages the validated config,
 initialization CSV, and binary difference files. `ZipDeserializer` exposes the
 inverse `config`, `init_machines`, `diff_machines`, and `diff_links` methods.
 
-An initialization record contains nine columns: three identifier
-values and six machine-configuration groups, with boot parameters joined by a
-private separator.
+An initialization record contains ten columns: three identifier
+values, six machine-configuration groups, with boot parameters joined by a
+private separator, and the optional satellite data image (empty for none).
+Nine-column records from older archives still load.
 Changing `MachineConfig` requires updating writer, reader,
 protobuf conversion, Go types, and tests together.
 

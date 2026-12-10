@@ -17,6 +17,7 @@ For a commented runnable file, start with
 | `duration` | integer seconds | yes | 30..10,000,000,000; generated experiment duration |
 | `offset` | integer seconds | no | non-negative; defaults to `0` |
 | `satellite_activation` | string | no | `"bbox"` or `"ground_station_contact"`; defaults to `"bbox"` |
+| `satellite_data_image` | string | no | filename under `/celestial`; attached read-only to every satellite, see [Satellite data image](#satellite-data-image) |
 | `network_params` | table | yes | complete global network defaults |
 | `compute_params` | table | yes | complete global microVM defaults |
 | `[[shell]]` | array of tables | yes | 1..245 shell definitions |
@@ -98,6 +99,38 @@ Do not repeat built-in worker parameters such as `console=ttyS0`, `reboot=k`,
 `panic=1`, `pci=off`, `tsc=reliable`, `quiet`, `ipv6.disable=1`,
 `overlay_root=vdb`, or the IP/root/device arguments supplied by Firecracker.
 
+## Satellite data image
+
+The top-level `satellite_data_image` names one disk image that every satellite
+microVM gets as an extra read-only drive, for example a pre-generated
+observation dataset to replay. Ground stations do not get it. Without the
+field, satellites get only the root filesystem and the overlay.
+
+```toml
+satellite_data_image = "dataset.img"
+```
+
+- The value is a plain filename: letters, digits, `.`, `_`, `+` and `-`, not
+  starting with a dot. The schema rejects paths, commas, and an empty string.
+- Put the file under `/celestial` on every worker, next to the kernel and the
+  root filesystem. All satellites on a worker read the same file.
+- In the guest, the drive is `/dev/vdc`, after the root filesystem
+  (`/dev/vda`) and the overlay (`/dev/vdb`). The guest mounts it itself, for
+  example in `app.sh`:
+
+```sh
+mkdir -p /dataset
+mount -o ro,noload /dev/vdc /dataset
+```
+
+`noload` skips the ext4 journal, which a read-only drive cannot replay. One way
+to build an ext4 image from a folder on a Linux worker:
+
+```sh
+truncate -s 2G dataset.img
+mkfs.ext4 -d ./dataset dataset.img
+```
+
 ## Shell definitions
 
 Each `[[shell]]` describes a symmetric orbital shell.
@@ -110,10 +143,29 @@ Each `[[shell]]` describes a symmetric orbital shell.
 | `inclination` | float degrees | 0..360 | angle between orbital and equatorial planes |
 | `arc_of_ascending_nodes` | float degrees | no code range | arc over which plane ascending nodes are distributed |
 | `eccentricity` | float | no code range | orbital eccentricity passed to the propagator |
+| `phasing` | integer | 0..`planes - 1`; defaults to `0` | Walker phasing factor F |
 
 `planes * sats` may not exceed 16,384 for one shell. A circular Low-Earth
 Orbit (LEO) model normally uses `eccentricity = 0.0`; the validator does not
 enforce the physically usual 0..1 interval.
+
+A shell is a Walker delta pattern `inclination: T/P/F` with `T = planes * sats`
+satellites, `P = planes` planes, and phasing `F`. Each plane starts
+`F * 360 / T` degrees further along its orbit than the previous plane. With the
+default `F = 0`, the satellites of all planes start at the same angle along
+their own orbits. The phasing decides whether neighboring planes fill each other's
+gaps, so persistent coverage of an area can depend on it.
+
+The phasing also decides whether satellites collide. With
+`arc_of_ascending_nodes = 360.0` and an even number of planes, each plane has
+an opposite plane (180 degrees apart), and the two cross at the equator. If `F`
+and `sats` are both even or both odd, a satellite of each plane reaches that
+crossing at the same moment. With `F = 0` this happens whenever `sats` is
+even, for example in the 4x8 shell above. The Walker 49°:48/6/F shell at
+1,200 km has collisions for `F = 0, 2, 4` and closest passes of 488, 730 and
+769 km for `F = 1, 3, 5`. QUEST does not model collisions: the satellites pass
+through each other and the simulation goes on, but such a shell is not
+realistic. Choose an `F` that avoids them.
 
 ```toml
 [[shell]]
@@ -123,6 +175,7 @@ altitude_km = 550
 inclination = 53.0
 arc_of_ascending_nodes = 360.0
 eccentricity = 0.0
+phasing = ...
 
 [shell.network_params]
 bandwidth_kbits = 2_000_000

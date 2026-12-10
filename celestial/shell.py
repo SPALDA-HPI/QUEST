@@ -133,6 +133,7 @@ class Shell:
         satellite_activation: celestial.activation.SatelliteActivation = (
             celestial.activation.SatelliteActivation.BBOX
         ),
+        phasing: int = 0,
     ):
         """
         Initialize a shell.
@@ -151,6 +152,7 @@ class Shell:
         :param ground_stations: The ground stations of the constellations.
         :param satellite_activation: The policy that decides whether each
             satellite virtual machine is running.
+        :param phasing: The Walker phasing factor F of the shell.
         """
 
         self.shell_identifier = shell_identifier
@@ -230,6 +232,7 @@ class Shell:
             inclination=inclination,
             arc_of_ascending_nodes=arc_of_ascending_nodes,
             eccentricity=eccentricity,
+            phasing=phasing,
         )
 
         self.satellites_array = self.solver.init_sat_array(self.satellites_array)

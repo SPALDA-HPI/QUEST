@@ -112,6 +112,7 @@ func (s *Server) Init(_ context.Context, request *celestial.InitRequest) (*celes
 			RAM:        machine.Config.Ram,
 			DiskSize:   machine.Config.DiskSize,
 			DiskImage:  machine.Config.RootImage,
+			DataImage:  machine.Config.DataImage,
 			Kernel:     machine.Config.Kernel,
 			BootParams: machine.Config.BootParameters,
 		}
@@ -163,6 +164,8 @@ func (s *Server) Update(stream celestial.Celestial_UpdateServer) error {
 	log.Debug("server: received update stream")
 
 	parseStart := time.Now()
+	// The first update is emulation time 0.
+	s.o.MarkStart(parseStart)
 
 	ns := make(orchestrator.NetworkState)
 	ms := make(map[orchestrator.MachineID]orchestrator.MachineState)

@@ -80,6 +80,8 @@ type MachineConfig struct {
 	DiskSize uint64
 	// DiskImage is the path to the disk image
 	DiskImage string
+	// DataImage is the optional path to a read-only data image
+	DataImage string
 	// Kernel is the path to the kernel
 	Kernel string
 	// BootParams are the additional boot parameters

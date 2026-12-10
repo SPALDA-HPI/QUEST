@@ -56,6 +56,7 @@ class MachineConfig:
         kernel: str,
         rootfs: str,
         boot_parameters: typing.List[str],
+        data_image: typing.Optional[str] = None,
     ):
         """
         Configuration.
@@ -66,6 +67,7 @@ class MachineConfig:
         :param kernel: Host path to the kernel.
         :param rootfs: Host path to the rootfs.
         :param boot_parameters: The boot parameters to use.
+        :param data_image: Optional host filename for a read-only data drive.
         """
         self.vcpu_count = vcpu_count
         self.mem_size_mib = mem_size_mib
@@ -73,6 +75,7 @@ class MachineConfig:
         self.kernel = kernel
         self.rootfs = rootfs
         self.boot_parameters = boot_parameters
+        self.data_image = data_image
 
 
 class Shell:
@@ -90,6 +93,7 @@ class Shell:
         eccentricity: float,
         isl_bandwidth_kbits: int,
         machine_config: MachineConfig,
+        phasing: int = 0,
     ):
         """
         Shell configuration.
@@ -102,6 +106,7 @@ class Shell:
         :param eccentricity: The eccentricity of the orbits.
         :param isl_bandwidth_kbits: The bandwidth of the inter-satellite links in kbit/s.
         :param machine_config: The machine configuration to use for the satellites.
+        :param phasing: The Walker phasing factor F, from 0 to planes - 1.
         """
         self.planes = planes
         self.sats = sats
@@ -110,6 +115,7 @@ class Shell:
         self.arc_of_ascending_nodes = arc_of_ascending_nodes
         self.eccentricity = eccentricity
         self.isl_bandwidth_kbits = isl_bandwidth_kbits
+        self.phasing = phasing
 
         self.machine_config = machine_config
 
@@ -253,6 +259,12 @@ LON = {
 }
 
 CONFIG_SCHEMA = {
+    "satellite_data_image": {
+        "type": "string",
+        "empty": False,
+        "regex": "^[A-Za-z0-9][A-Za-z0-9._+-]*$",
+        "required": False,
+    },
     "satellite_activation": {
         "type": "string",
         "allowed": [policy.value for policy in SatelliteActivation],
@@ -312,6 +324,7 @@ CONFIG_SCHEMA = {
                 },
                 "arc_of_ascending_nodes": {"type": "float", "required": True},
                 "eccentricity": {"type": "float", "required": True},
+                "phasing": {"type": "integer", "min": 0, "required": False},
                 "network_params": {"type": "dict", "schema": NETWORK_PARAMS_SCHEMA},
                 "compute_params": {
                     "type": "dict",
@@ -422,6 +435,10 @@ def _validate_configuration(config: typing.MutableMapping[str, typing.Any]) -> N
     if path_stretch is not None and not math.isfinite(path_stretch):
         raise ValueError("ground_station_path_stretch must be finite")
 
+    for shell in config["shell"]:
+        if shell.get("phasing", 0) >= shell["planes"]:
+            raise ValueError("shell phasing must be smaller than its number of planes")
+
 
 def _fill_configuration(
     config: typing.MutableMapping[str, typing.Any],
@@ -438,6 +455,7 @@ def _fill_configuration(
         config["compute_params"]["boot_parameters"] = []
 
     for shell in config["shell"]:
+        shell.setdefault("phasing", 0)
         network = {}
 
         if config["network_params"] is not None:
@@ -560,6 +578,7 @@ class Config:
                 inclination=s["inclination"],
                 arc_of_ascending_nodes=s["arc_of_ascending_nodes"],
                 eccentricity=s["eccentricity"],
+                phasing=s["phasing"],
                 isl_bandwidth_kbits=s["network_params"]["bandwidth_kbits"],
                 machine_config=MachineConfig(
                     vcpu_count=s["compute_params"]["vcpu_count"],
@@ -568,6 +587,7 @@ class Config:
                     kernel=s["compute_params"]["kernel"],
                     rootfs=s["compute_params"]["rootfs"],
                     boot_parameters=s["compute_params"]["boot_parameters"],
+                    data_image=config.get("satellite_data_image"),
                 ),
             )
             for s in config["shell"]

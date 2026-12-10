@@ -18,6 +18,13 @@
 #
 
 # The app script runs when a microVM boots.
+
+# Optional dataset drive. If the configuration sets satellite_data_image,
+# every satellite gets that image as the read-only disk /dev/vdc. Uncomment
+# these two lines to mount it at /dataset; the app then reads /dataset/...
+# mkdir -p /dataset
+# mount -o ro,noload /dev/vdc /dataset
+
 # This server just needs to answer to pings, so to prevent it from shutting
 # down, we just run an infinite loop.
 while true; do

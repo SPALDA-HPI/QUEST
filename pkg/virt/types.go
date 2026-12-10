@@ -65,6 +65,7 @@ type machine struct {
 	ram        uint64
 	disksize   uint64
 	diskimage  string
+	dataimage  string // optional read-only data drive; empty means none
 	kernel     string
 	bootparams []string
 

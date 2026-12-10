@@ -102,6 +102,7 @@ func (v *Virt) register(id orchestrator.MachineID, m *machine, config orchestrat
 	m.ram = config.RAM
 	m.disksize = config.DiskSize
 	m.diskimage = config.DiskImage
+	m.dataimage = config.DataImage
 	m.kernel = config.Kernel
 	m.bootparams = config.BootParams
 

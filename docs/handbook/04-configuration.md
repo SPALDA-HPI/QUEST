@@ -83,12 +83,16 @@ altitude_km = 550
 inclination = 53.0
 arc_of_ascending_nodes = 360.0
 eccentricity = 0.0
+phasing = xxx
 ```
 
 Four planes times eight satellites create 32 nodes. Altitude is kilometers
 above the modeled Earth radius. Inclination is the angle to the equatorial
 plane. A 360-degree ascending-node arc spreads planes around the Earth.
-Eccentricity zero gives circular orbits.
+Eccentricity zero gives circular orbits. 
+An optional `phasing = F` (from 0 to`planes - 1`, default 0) starts each 
+plane `F * 360 / 32` degrees further along its orbit than the previous one; 
+see the [configuration reference](../reference/configuration.md#shell-definitions).
 
 ## Potsdam ground station and override
 

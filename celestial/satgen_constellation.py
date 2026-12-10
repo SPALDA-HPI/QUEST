@@ -70,6 +70,7 @@ class SatgenConstellation:
                 inclination=sc.inclination,
                 arc_of_ascending_nodes=sc.arc_of_ascending_nodes,
                 eccentricity=sc.eccentricity,
+                phasing=sc.phasing,
                 isl_bandwidth_kbits=sc.isl_bandwidth_kbits,
                 bbox=config.bbox,
                 ground_stations=config.ground_stations,

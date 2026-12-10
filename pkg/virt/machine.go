@@ -171,20 +171,7 @@ func (m *machine) initialize() error {
 		SocketPath:      socketPath,
 		KernelImagePath: path.Join(ROOTPATH, m.kernel),
 		KernelArgs:      bootparams,
-		Drives: []models.Drive{
-			{
-				DriveID:      firecracker.String("root"),
-				PathOnHost:   firecracker.String(path.Join(ROOTPATH, m.diskimage)),
-				IsRootDevice: firecracker.Bool(true),
-				IsReadOnly:   firecracker.Bool(true),
-			},
-			{
-				DriveID:      firecracker.String("overlay"),
-				PathOnHost:   firecracker.String(overlay),
-				IsRootDevice: firecracker.Bool(false),
-				IsReadOnly:   firecracker.Bool(false),
-			},
-		},
+		Drives:          makeDrives(ROOTPATH, overlay, m),
 		MachineCfg: models.MachineConfiguration{
 			MemSizeMib: firecracker.Int64(int64(m.ram)),
 			VcpuCount:  firecracker.Int64(int64(m.vcpucount)),
@@ -209,6 +196,35 @@ func (m *machine) initialize() error {
 	m.vm = vm
 
 	return nil
+}
+
+// makeDrives returns the Firecracker drives of a machine: the read-only root
+// filesystem (/dev/vda in the guest), the writable overlay (/dev/vdb) and, if
+// the machine has a data image, that image as a read-only drive (/dev/vdc).
+func makeDrives(rootPath, overlay string, m *machine) []models.Drive {
+	drives := []models.Drive{
+		{
+			DriveID:      firecracker.String("root"),
+			PathOnHost:   firecracker.String(path.Join(rootPath, m.diskimage)),
+			IsRootDevice: firecracker.Bool(true),
+			IsReadOnly:   firecracker.Bool(true),
+		},
+		{
+			DriveID:      firecracker.String("overlay"),
+			PathOnHost:   firecracker.String(overlay),
+			IsRootDevice: firecracker.Bool(false),
+			IsReadOnly:   firecracker.Bool(false),
+		},
+	}
+	if m.dataimage != "" {
+		drives = append(drives, models.Drive{
+			DriveID:      firecracker.String("dataset"),
+			PathOnHost:   firecracker.String(path.Join(rootPath, m.dataimage)),
+			IsRootDevice: firecracker.Bool(false),
+			IsReadOnly:   firecracker.Bool(true),
+		})
+	}
+	return drives
 }
 
 // getSocketPath provides a randomized socket path by building a unique filename

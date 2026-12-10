@@ -57,3 +57,9 @@ type Path struct {
 	Blocked       bool       `json:"blocked,omitempty"`
 	Segments      []Segment  `json:"segments"`
 }
+
+// Elapsed is returned by `/elapsed`: the seconds since this host began to
+// receive the first update of the emulation.
+type Elapsed struct {
+	ElapsedS float64 `json:"elapsed_s"`
+}

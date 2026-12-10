@@ -63,7 +63,7 @@ def _config_from_bytes(b: bytes) -> celestial.config.Config:
 
 
 # INIT commands include too many strings, hence we use CSV
-_INIT_HEAD = "machine_id_group,machine_id_id,machine_id_name,config_vcpu_count,config_mem_size_mib,config_disk_size,config_kernel,config_rootfs,config_boot_parameters"
+_INIT_HEAD = "machine_id_group,machine_id_id,machine_id_name,config_vcpu_count,config_mem_size_mib,config_disk_size,config_kernel,config_rootfs,config_boot_parameters,config_data_image"
 _LIST_SEP = "|"
 
 
@@ -82,8 +82,9 @@ def _init_to_str(
     :returns: The serialized initialization.
     """
     b = _LIST_SEP.join(config.boot_parameters)
+    data_image = config.data_image or ""
 
-    return f"{machine[0]},{machine[1]},{machine[2]},{config.vcpu_count},{config.mem_size_mib},{config.disk_size},{config.kernel},{config.rootfs},{b}"
+    return f"{machine[0]},{machine[1]},{machine[2]},{config.vcpu_count},{config.mem_size_mib},{config.disk_size},{config.kernel},{config.rootfs},{b},{data_image}"
 
 
 def _init_from_str(
@@ -99,8 +100,10 @@ def _init_from_str(
     """
 
     fields = s.rstrip("\r\n").split(",")
-    if len(fields) != 9:
-        raise ValueError(f"Invalid init string: expected 9 columns: {s}")
+    if len(fields) == 9:
+        fields.append("")
+    if len(fields) != 10:
+        raise ValueError(f"Invalid init string: expected 9 or 10 columns: {s}")
 
     (
         group,
@@ -112,6 +115,7 @@ def _init_from_str(
         kernel,
         rootfs,
         boot_parameters,
+        data_image,
     ) = fields
     try:
         return (
@@ -123,6 +127,7 @@ def _init_from_str(
                 kernel,
                 rootfs,
                 boot_parameters.split(_LIST_SEP),
+                data_image or None,
             ),
         )
     except ValueError as e:

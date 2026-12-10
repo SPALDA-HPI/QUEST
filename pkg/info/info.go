@@ -444,6 +444,24 @@ func (i *infoserver) getPath(w http.ResponseWriter, r *http.Request) {
 	write(w, resp)
 }
 
+func (i *infoserver) getElapsed(w http.ResponseWriter, r *http.Request) {
+	elapsed, ok := i.Orchestrator.Elapsed()
+
+	if !ok {
+		errRes(w, http.StatusServiceUnavailable, errors.New("emulation has not started"))
+		return
+	}
+
+	resp, err := json.Marshal(&Elapsed{ElapsedS: elapsed.Seconds()})
+
+	if err != nil {
+		errRes(w, http.StatusInternalServerError, errors.Wrap(err, "could not marshal response"))
+		return
+	}
+
+	write(w, resp)
+}
+
 // Start starts our information server that provides information about
 // the constellation.
 func Start(port uint64, o *orchestrator.Orchestrator) error {
@@ -456,6 +474,7 @@ func Start(port uint64, o *orchestrator.Orchestrator) error {
 	log.Printf("Info server starting on :%d", port)
 
 	r.HandleFunc("/self", i.getSelf).Methods("GET")
+	r.HandleFunc("/elapsed", i.getElapsed).Methods("GET")
 	r.HandleFunc("/info", i.getInfo).Methods("GET")
 	r.HandleFunc("/shell/{shell:[1-9][0-9]*}", i.getShell).Methods("GET")
 	r.HandleFunc("/shell/{shell:[1-9][0-9]*}/{sat:[0-9]+}", i.getSat).Methods("GET")

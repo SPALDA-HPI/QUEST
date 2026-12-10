@@ -67,6 +67,7 @@ message InitRequest {
             string root_image = 4;
             string kernel = 5;
             repeated string boot_parameters = 6;
+            string data_image = 7;
         }
 
         MachineID id = 1;
